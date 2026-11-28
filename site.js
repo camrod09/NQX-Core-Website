@@ -75,8 +75,8 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       mark.append(canvas);
-      let inside = false, frame = null, rest = null, started = null;
-      const duration = 2400, pause = 3200, lead = 45;
+      let inside = false, frame = null, rest = null, started = null, flipDrawn = false;
+      const duration = 2400, flipDuration = 1800, pause = 3200, lead = 45;
       const allowed = () => motion.matches && !document.hidden;
       const ready = () => logo.complete && logo.naturalWidth > 0;
       function clearRest() {
@@ -85,6 +85,7 @@
       }
       function staticLogo() {
         canvas.hidden = true;
+        canvas.style.removeProperty('--q-flip');
         logo.hidden = false;
       }
       function render(angle, extra) {
@@ -105,17 +106,28 @@
         stroke(cut, h - cut, sy, size - sy, angle);
         stroke(0, cut, 0, sy, angle + extra);
       }
+      function ease(t) {
+        return t*t*t*(10 + t*(-15 + 6*t));
+      }
       function tick(now) {
         if (!allowed()) { reset(); return; }
         if (started === null) started = now;
-        const t = Math.min(1, (now - started) / duration);
-        // Both strokes accelerate and settle together. The smaller one gains
-        // 45 degrees at mid-spin, then smoothly returns to its original spacing.
-        const progress = t*t*t*(10 + t*(-15 + 6*t));
-        const angle = 360 * progress;
-        const extra = lead * Math.sin(Math.PI * progress)**2;
-        render(angle, extra);
-        if (t < 1) {
+        const elapsed = now - started;
+        if (elapsed < duration) {
+          const progress = ease(Math.min(1, elapsed / duration));
+          render(360 * progress, lead * Math.sin(Math.PI * progress)**2);
+        } else {
+          // The chase is complete. Draw the whole original mark once, then
+          // turn the very same canvas in 3D like a coin around its Y axis.
+          if (!flipDrawn) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(logo, 0, 0, canvas.width, canvas.height);
+            flipDrawn = true;
+          }
+          const progress = ease(Math.min(1, (elapsed - duration) / flipDuration));
+          canvas.style.setProperty('--q-flip', (360 * progress) + 'deg');
+        }
+        if (elapsed < duration + flipDuration) {
           frame = requestAnimationFrame(tick);
         } else {
           frame = null;
@@ -131,6 +143,8 @@
         canvas.width = canvas.height = size;
         ctx.imageSmoothingQuality = 'high';
         started = null;
+        flipDrawn = false;
+        canvas.style.removeProperty('--q-flip');
         render(0, 0);
         logo.hidden = true;
         canvas.hidden = false;

@@ -270,3 +270,10 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home .site-header .header-wordmark-light {visibility:hidden;}
 .home .site-header[data-tone="plum"] .header-wordmark-dark {visibility:hidden;}
 .home .site-header[data-tone="plum"] .header-wordmark-light {visibility:visible;}
+
+/* The same single animation canvas turns around the Q's vertical centre. */
+.home .hero-art .q-motion {
+  transform-origin:48.5% 47.5%;
+  transform:translate(-48.5%,-47.5%) perspective(1600px) rotateY(var(--q-flip,0deg));
+  backface-visibility:visible;
+}
