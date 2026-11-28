@@ -33,16 +33,32 @@
   });
 })();
 
-/* Blend the sticky header with the hero until the next section reaches it. */
+/* Match the sticky header to the active section, including snap-scroll landings. */
 (() => {
-  const hero=document.querySelector('.home .hero');
   const header=document.querySelector('.home .site-header');
-  if(!hero || !header)return;
+  if(!header)return;
+  const sections=[...document.querySelectorAll('.home main > section,.home > .footer')];
   let scheduled=false;
-  function update(){scheduled=false;header.classList.toggle('past-hero',hero.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom);}
+  function update(){
+    scheduled=false;
+    const edge=header.getBoundingClientRect().bottom+1;
+    const section=sections.find(el=>el.getBoundingClientRect().bottom>edge)||sections[sections.length-1];
+    if(!section)return;
+    const tone=section.id==='hero'?'hero':section.id==='vision'?'paper':
+      section.classList.contains('pipeline')||section.classList.contains('footer')?'plum':
+      section.id==='collaboration'?'gradient':'white';
+    header.dataset.tone=tone;
+    if(tone==='gradient'){
+      const rect=section.getBoundingClientRect();
+      header.style.setProperty('--section-bg-height',rect.height+'px');
+      header.style.setProperty('--section-bg-y',Math.min(0,rect.top-header.getBoundingClientRect().top)+'px');
+    }
+  }
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update);}}
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',schedule,{passive:true});
+  if(document.fonts)document.fonts.ready.then(schedule);
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedule);sections.forEach(el=>observer.observe(el));}
   update();
 })();
 // One canvas, one animation clock, two disjoint regions of the original PNG.
