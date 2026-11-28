@@ -42,8 +42,7 @@ h1{font-weight:400;font-size:clamp(68px,8.2vw,142px);line-height:.94;letter-spac
 @media(max-width:360px){h1{font-size:53px}.hero-copy p{font-size:18px}.footer p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Each arc is a separate, internally clipped image, derived from the exact
-   original PNG. No CSS clipping on rotating elements. Both share a pivot. */
-.hero-art .q-arc {
+/* Rotate the complete original Q around its visual centre. */
+.hero-art .q-mark {
   transform-origin: 48.5% 47.5%;
 }
