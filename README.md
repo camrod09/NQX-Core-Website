@@ -1,11 +1,7 @@
-# NQXcore
-Brand-first static landing page. Open index.html directly in a browser, or run `python -m http.server 8000` and open http://localhost:8000.
+# NQXcore homepage implementation
 
-## Structure
-- index.html — semantic landing page, provisional copy
-- styles.css — responsive layout, palette and typography
-- assets/brand/ — original unmodified RGB logo files from the brand Drive
-- assets/fonts/ — supplied Alte Haas Grotesk fonts and original licence
+Static HTML/CSS/JavaScript. No build step. The original brand images, fonts and licence are retained. The new homepage follows sections 00–07 exactly, with a sticky menu, a static hero, and two manual horizontal carousels.
 
-## Brand
-See BRAND.md. No third-party scripts, build dependencies, analytics, or form collection. No clinical or product capabilities are asserted. Website is not deployed automatically.
+Content supplied in the homepage brief, with scientific reference numbering retained from NQXcore web content.docx (original clinical gap and science reference lists are reproduced in the respective detail pages). References are reproduced as supplied, not independently verified. Additional page copy is limited to the supplied content; legal and contact pages are clearly marked as awaiting approved content. No contact form or collection of personal information. No product availability or clinical validation claims.
+
+Open index.html or serve via GitHub Pages.
