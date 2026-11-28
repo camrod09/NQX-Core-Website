@@ -75,7 +75,7 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       mark.append(canvas);
-      let inside = false, frame = null, rest = null, started = null, flipDrawn = false;
+      let inside = false, frame = null, rest = null, started = null;
       const duration = 2400, flipDuration = 1800, pause = 3200, lead = 45;
       const allowed = () => motion.matches && !document.hidden;
       const ready = () => logo.complete && logo.naturalWidth > 0;
@@ -112,21 +112,22 @@
       function tick(now) {
         if (!allowed()) { reset(); return; }
         if (started === null) started = now;
-        const elapsed = now - started;
+        const elapsed = Math.max(0, now - started);
+        // Two planar revolutions with matched angular velocity at the join.
+        // The second revolution continues throughout the vertical-axis spin.
+        const joinSpeed = 2 / (duration + flipDuration);
+        let turns, progress;
         if (elapsed < duration) {
-          const progress = ease(Math.min(1, elapsed / duration));
-          render(360 * progress, lead * Math.sin(Math.PI * progress)**2);
+          const t = elapsed / duration;
+          progress = t*t*(3-2*t) + duration*joinSpeed*t*t*(t-1);
+          turns = progress;
         } else {
-          // The chase is complete. Draw the whole original mark once, then
-          // turn the very same canvas in 3D like a coin around its Y axis.
-          if (!flipDrawn) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(logo, 0, 0, canvas.width, canvas.height);
-            flipDrawn = true;
-          }
-          const progress = ease(Math.min(1, (elapsed - duration) / flipDuration));
-          canvas.style.setProperty('--q-flip', (360 * progress) + 'deg');
+          const t = Math.min(1, (elapsed - duration) / flipDuration);
+          progress = t*t*(3-2*t) + flipDuration*joinSpeed*t*(1-t)*(1-t);
+          turns = 1 + progress;
+          canvas.style.setProperty('--q-flip', (360 * ease(t)) + 'deg');
         }
+        render(360 * turns, lead * Math.sin(Math.PI * progress)**2);
         if (elapsed < duration + flipDuration) {
           frame = requestAnimationFrame(tick);
         } else {
@@ -143,7 +144,6 @@
         canvas.width = canvas.height = size;
         ctx.imageSmoothingQuality = 'high';
         started = null;
-        flipDrawn = false;
         canvas.style.removeProperty('--q-flip');
         render(0, 0);
         logo.hidden = true;
