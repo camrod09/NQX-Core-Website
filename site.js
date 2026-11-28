@@ -52,7 +52,6 @@
       const logo = mark.querySelector('.q-mark');
       if (!logo) return;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-      const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
       const canvas = document.createElement('canvas');
       canvas.className = 'q-motion';
       canvas.hidden = true;
@@ -62,7 +61,7 @@
       mark.append(canvas);
       let inside = false, frame = null, rest = null, started = null;
       const duration = 2400, pause = 3200, lead = 45;
-      const allowed = () => motion.matches && mouse.matches && !document.hidden;
+      const allowed = () => motion.matches && !document.hidden;
       const ready = () => logo.complete && logo.naturalWidth > 0;
       function clearRest() {
         if (rest !== null) clearTimeout(rest);
@@ -128,11 +127,13 @@
         started = null;
         staticLogo();
       }
-      mark.addEventListener('pointerenter', event => {
+      function handleMouse(event) {
         if (event.pointerType !== 'mouse') return;
         inside = true;
         if (frame === null && rest === null) spin();
-      });
+      }
+      mark.addEventListener('pointerenter', handleMouse);
+      mark.addEventListener('pointermove', handleMouse, {passive:true});
       mark.addEventListener('pointerleave', () => {
         inside = false;
         clearRest(); // The current spin finishes naturally.
@@ -142,6 +143,5 @@
         if (!allowed()) { inside = false; reset(); }
       }
       motion.addEventListener('change', checkMotion);
-      mouse.addEventListener('change', checkMotion);
       document.addEventListener('visibilitychange', checkMotion);
     })();

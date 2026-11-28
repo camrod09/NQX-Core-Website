@@ -117,7 +117,8 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
 /* Readable editorial hero: a single copy group and a separate brand mark. */
 .home .hero-inner {
-  min-height: clamp(530px, calc(86svh - var(--header)), 740px);
+  min-height: calc(100vh - var(--header));
+  min-height: calc(100dvh - var(--header));
   display: grid;
   align-items: center;
   padding-block: clamp(58px, 6vw, 96px);
@@ -156,7 +157,7 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .home .hero h1 { font-size: clamp(30px, 3.8vw, 42px); }
 }
 @media (max-width: 740px) {
-  .home .hero-inner { min-height: 0; padding-block: 52px 36px; }
+  .home .hero-inner { min-height: calc(100vh - var(--header)); min-height: calc(100dvh - var(--header)); padding-block: 52px 36px; }
   .home .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .home .hero h1 { font-size: clamp(28px, 6.8vw, 43px); line-height: 1.15; }
   .home .hero-subheading { font-size: clamp(22px, 4.6vw, 28px); margin-top: 20px; }
@@ -165,3 +166,8 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .home .hero-art { width: min(100%, 420px); margin: 0 auto; aspect-ratio: 1.6; }
   .home .hero-art :is(img,canvas) { width: min(108%, 470px); }
 }
+
+/* Keep the header and hero on a single continuous gradient; the next section
+   begins below the initial viewport. The Q uses its original hover region. */
+.home .hero { min-height:100vh; min-height:100dvh; }
+.home .hero-art { pointer-events:auto; }
