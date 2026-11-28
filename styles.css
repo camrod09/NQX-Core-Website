@@ -33,13 +33,13 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .menu-links a:hover{color:var(--lilac)}
 .hero{background:var(--gradient);overflow:hidden}
 .hero-inner{min-height:clamp(610px,calc(100svh - var(--header)),870px);padding-block:clamp(64px,8vw,118px) clamp(45px,6vw,85px);display:flex;flex-direction:column;justify-content:space-between}
-.hero h1{font-size:clamp(43px,7.35vw,122px);letter-spacing:-.062em;line-height:1;overflow-wrap:anywhere;position:relative;z-index:1}
+.hero h1{font-size:clamp(36px,5.2vw,86px);letter-spacing:-.045em;line-height:1;overflow-wrap:anywhere;position:relative;z-index:1}
 .hero-bottom{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(24px,5vw,78px)}
 .hero-copy{position:relative;z-index:1;padding-block:32px}
 .hero-subheading{font-size:clamp(30px,3.5vw,54px);line-height:1.12;letter-spacing:-.035em;max-width:680px}
 .hero-support{font-size:clamp(19px,1.8vw,27px);line-height:1.4;margin-top:24px}
 .hero-art{position:relative;min-height:clamp(240px,29vw,450px);isolation:isolate}
-.hero-art img{position:absolute;width:min(168%,840px);height:auto;left:50%;top:50%;transform:translate(-50%,-48%);pointer-events:none;user-select:none}
+.hero-art :is(img,canvas){position:absolute;width:min(168%,840px);height:auto;left:50%;top:50%;transform:translate(-50%,-48%);pointer-events:none;user-select:none}
 .text-link{display:inline-flex;gap:20px;align-items:center;font-size:17px;line-height:1.25;padding-bottom:8px;border-bottom:1px solid currentColor;margin-top:34px}
 .text-link span{font-size:22px;line-height:1}
 .text-link:hover{opacity:.68}
@@ -104,6 +104,13 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .references li{margin-bottom:10px;scroll-margin-top:calc(var(--header) + 30px)}
 .references li:target{background:var(--lilac)}
 @media(max-width:1050px){.carousel-track{grid-auto-columns:calc((100% - 18px)/2)}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:740px){:root{--header:74px;--gutter:24px;--space:76px}.wordmark{width:148px}.wordmark img{width:173px}.hero-inner{min-height:0;padding-block:60px 45px;gap:15px}.hero h1{font-size:clamp(40px,8.9vw,68px);letter-spacing:-.055em}.hero-bottom{grid-template-columns:1fr;gap:0}.hero-copy{padding-block:18px 0}.hero-subheading{font-size:clamp(29px,6vw,44px)}.hero-art{min-height:0;aspect-ratio:1.6;margin-top:14px}.hero-art img{width:min(112%,580px)}.carousel-track{grid-auto-columns:86%;gap:12px}.stat-card,.product-card{min-height:270px;padding:25px}.product-card{min-height:310px}.discipline-grid,.foundation-grid,.detail-grid{grid-template-columns:1fr}.discipline-grid{gap:30px}.foundation-grid{gap:48px}.footer-grid{grid-template-columns:1fr 1fr;gap:30px 20px}.footer-identity{grid-column:1/-1}.footer nav{font-size:15px}.section-label{margin-bottom:20px}.section-intro{margin-top:20px}}
-@media(max-width:360px){:root{--gutter:18px}.hero h1{font-size:36px}.footer-grid{grid-template-columns:1fr}.footer-identity{grid-column:auto}}
+@media(max-width:740px){:root{--header:74px;--gutter:24px;--space:76px}.wordmark{width:148px}.wordmark img{width:173px}.hero-inner{min-height:0;padding-block:60px 45px;gap:15px}.hero h1{font-size:clamp(30px,7vw,49px);letter-spacing:-.04em}.hero-bottom{grid-template-columns:1fr;gap:0}.hero-copy{padding-block:18px 0}.hero-subheading{font-size:clamp(29px,6vw,44px)}.hero-art{min-height:0;aspect-ratio:1.6;margin-top:14px}.hero-art :is(img,canvas){width:min(112%,580px)}.carousel-track{grid-auto-columns:86%;gap:12px}.stat-card,.product-card{min-height:270px;padding:25px}.product-card{min-height:310px}.discipline-grid,.foundation-grid,.detail-grid{grid-template-columns:1fr}.discipline-grid{gap:30px}.foundation-grid{gap:48px}.footer-grid{grid-template-columns:1fr 1fr;gap:30px 20px}.footer-identity{grid-column:1/-1}.footer nav{font-size:15px}.section-label{margin-bottom:20px}.section-intro{margin-top:20px}}
+@media(max-width:360px){:root{--gutter:18px}.hero h1{font-size:29px}.footer-grid{grid-template-columns:1fr}.footer-identity{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* The sticky header overlays the same hero background, rather than painting a
+   separate strip. Once outside the hero it uses the matching brand gradient. */
+.home .site-header{margin-bottom:calc(-1 * var(--header));background:transparent;border-bottom:0;backdrop-filter:none}
+.home .hero{padding-top:var(--header)}
+.home .site-header.past-hero{background:linear-gradient(110deg,#eee3f2,#d6bfdd 54%,#c6a8d2);border-bottom:0;backdrop-filter:none}
+.hero-art [hidden]{display:none!important}
