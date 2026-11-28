@@ -42,10 +42,8 @@ h1{font-weight:400;font-size:clamp(68px,8.2vw,142px);line-height:.94;letter-spac
 @media(max-width:360px){h1{font-size:53px}.hero-copy p{font-size:18px}.footer p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Two clipped instances of the original artwork; no redraw or recolouring.
-   The split runs through the empty gap between the original arcs. */
+/* Each arc is a separate, internally clipped image, derived from the exact
+   original PNG. No CSS clipping on rotating elements. Both share a pivot. */
 .hero-art .q-arc {
   transform-origin: 48.5% 47.5%;
 }
-.hero-art .q-arc--upper { clip-path: inset(0 0 56.5% 0); }
-.hero-art .q-arc--lower { clip-path: inset(43.5% 0 0 0); }
