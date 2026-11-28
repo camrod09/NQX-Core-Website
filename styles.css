@@ -30,7 +30,7 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 h1{font-weight:400;font-size:clamp(68px,8.2vw,142px);line-height:.94;letter-spacing:-.065em}
 .hero-copy p{font-size:clamp(19px,1.7vw,26px);line-height:1.43;max-width:440px;margin-top:clamp(30px,4vw,58px);letter-spacing:-.015em}
 .hero-art{position:relative;aspect-ratio:1;isolation:isolate}
-.hero-art img{position:absolute;width:195%;height:auto;max-width:none;left:50%;top:47%;transform:translate(-50%,-50%);pointer-events:none;user-select:none}
+.hero-art :is(img,canvas){position:absolute;width:195%;height:auto;max-width:none;left:50%;top:47%;transform:translate(-50%,-50%);pointer-events:none;user-select:none}
 .vision{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,7vw,120px);padding-block:clamp(80px,11vw,180px)}
 .vision h2{font-size:clamp(48px,5.8vw,94px);font-weight:400;line-height:1;letter-spacing:-.055em}
 .vision p{font-size:clamp(20px,1.9vw,30px);line-height:1.46;max-width:570px;letter-spacing:-.015em}
@@ -38,11 +38,9 @@ h1{font-weight:400;font-size:clamp(68px,8.2vw,142px);line-height:.94;letter-spac
 .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:110px}
 .footer p{font-size:14px;color:var(--lilac)}
 @media(max-width:900px){.hero-inner{min-height:620px;gap:14px}h1{font-size:clamp(58px,8.3vw,90px)}}
-@media(max-width:680px){.hero{padding-top:78px}.header-inner{height:78px}.wordmark{width:136px}.wordmark img{width:173px}.nav-link{font-size:15px}.hero-inner{grid-template-columns:1fr;min-height:0;gap:36px;padding-block:56px 38px}h1{font-size:clamp(61px,12vw,83px)}.hero-copy p{font-size:20px;margin-top:27px;max-width:350px}.hero-art{width:min(100%,430px);margin-inline:auto;aspect-ratio:1.12}.hero-art img{width:170%;top:47%}.vision{grid-template-columns:1fr;gap:28px;padding-block:74px}.vision h2{font-size:55px}.footer-inner{min-height:96px}}
+@media(max-width:680px){.hero{padding-top:78px}.header-inner{height:78px}.wordmark{width:136px}.wordmark img{width:173px}.nav-link{font-size:15px}.hero-inner{grid-template-columns:1fr;min-height:0;gap:36px;padding-block:56px 38px}h1{font-size:clamp(61px,12vw,83px)}.hero-copy p{font-size:20px;margin-top:27px;max-width:350px}.hero-art{width:min(100%,430px);margin-inline:auto;aspect-ratio:1.12}.hero-art :is(img,canvas){width:170%;top:47%}.vision{grid-template-columns:1fr;gap:28px;padding-block:74px}.vision h2{font-size:55px}.footer-inner{min-height:96px}}
 @media(max-width:360px){h1{font-size:53px}.hero-copy p{font-size:18px}.footer p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Rotate the complete original Q around its visual centre. */
-.hero-art .q-mark {
-  transform-origin: 48.5% 47.5%;
-}
+/* Only one visible logo at any instant: original PNG at rest, canvas in motion. */
+.hero-art [hidden]{display:none!important}
