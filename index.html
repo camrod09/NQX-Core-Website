@@ -7,7 +7,7 @@
   <meta name="description" content="NQXcore — technology for a more human healthcare experience.">
   <title>NQXcore — A better beginning to care</title>
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=q-arc-fix-1">
+  <link rel="stylesheet" href="styles.css?v=q-single-rotation-2">
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -25,8 +25,7 @@
           <p>Technology designed around people, making healthcare feel more human.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <img class="q-arc q-arc--upper" src="assets/brand/q-upper.svg" alt="" width="4167" height="4167">
-          <img class="q-arc q-arc--lower" src="assets/brand/q-lower.svg" alt="" width="4167" height="4167">
+          <img class="q-mark" src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
         </div>
       </div>
     </section>
@@ -42,59 +41,60 @@
     </div>
   </footer>
   <script>
-    // The two original arcs orbit the same centre, then reunite as the Q.
+    // One original logo, one rotation, one rest timer. Never layer animations.
     (() => {
       const mark = document.querySelector('.hero-art');
-      const arcs = [...mark.querySelectorAll('.q-arc')];
+      const logo = mark.querySelector('.q-mark');
+      if (!logo || typeof logo.animate !== 'function') return;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
-      if (!arcs.every(arc => typeof arc.animate === 'function')) return;
-      const canAnimate = () => motion.matches && mouse.matches && !document.hidden;
       let inside = false;
-      let running = false;
-      let timer = null;
-      let animations = [];
+      let active = null;
+      let rest = null;
+      const allowed = () => motion.matches && mouse.matches && !document.hidden;
       const pose = angle => 'translate(-50%, -50%) rotate(' + angle + 'deg)';
-      const frames = angles => angles.map((angle, i) => ({
-        transform: pose(angle), offset: [0, .22, .52, .82, 1][i]
-      }));
-      function chase() {
-        timer = null;
-        if (!inside || !canAnimate() || running) return;
-        running = true;
-        const timing = { duration: 2400, easing: 'cubic-bezier(.42, 0, .32, 1)', fill: 'none' };
-        animations = [
-          arcs[0].animate(frames([0, 90, 195, 304, 360]), timing),
-          arcs[1].animate(frames([0, 78, 180, 294, 360]), timing)
-        ];
-        const batch = animations;
-        Promise.allSettled(batch.map(animation => animation.finished)).then(() => {
-          if (animations !== batch) return;
-          running = false;
-          animations = [];
-          if (inside && canAnimate()) timer = setTimeout(chase, 3200);
+      function clearRest() {
+        if (rest !== null) clearTimeout(rest);
+        rest = null;
+      }
+      function spin() {
+        clearRest();
+        if (!inside || !allowed() || active) return;
+        const current = logo.animate([
+          {transform: pose(0)},
+          {transform: pose(360)}
+        ], {
+          duration: 2400,
+          easing: 'cubic-bezier(.42, 0, .32, 1)',
+          iterations: 1,
+          fill: 'none'
+        });
+        active = current;
+        current.finished.then(() => {
+          if (active !== current) return;
+          active = null;
+          if (inside && allowed()) rest = setTimeout(spin, 3200);
+        }, () => {
+          if (active === current) active = null;
         });
       }
       mark.addEventListener('pointerenter', event => {
         if (event.pointerType !== 'mouse') return;
         inside = true;
-        if (!running && timer === null) chase();
+        if (!active && rest === null) spin();
       });
       mark.addEventListener('pointerleave', () => {
         inside = false;
-        clearTimeout(timer);
-        timer = null;
-        // Finish the current rotation naturally; never snap back on mouse exit.
+        clearRest();
+        // Finish a revolution before stopping.
       });
       function resetMotion() {
-        if (canAnimate()) return;
+        if (allowed()) return;
         inside = false;
-        clearTimeout(timer);
-        timer = null;
-        const previous = animations;
-        animations = [];
-        running = false;
-        previous.forEach(animation => animation.cancel());
+        clearRest();
+        const current = active;
+        active = null;
+        if (current) current.cancel();
       }
       motion.addEventListener('change', resetMotion);
       mouse.addEventListener('change', resetMotion);
