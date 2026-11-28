@@ -147,57 +147,49 @@
     })();
 
 
-/* One vertical wheel gesture advances one homepage section. Tall sections
-   remain naturally scrollable; horizontal carousels keep their own gestures. */
+/* One wheel gesture always advances one desktop homepage section.
+   Do not intercept small/touch layouts, browser zoom, or horizontal gestures. */
 (() => {
   if (!document.body.classList.contains('home')) return;
   const header = document.querySelector('.site-header');
   const sections = [...document.querySelectorAll('main > section, body > .footer')];
+  const desktop = matchMedia('(min-width: 761px) and (min-height: 650px) and (any-pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (!header || sections.length < 2) return;
   let locked = false, releaseTimer = 0, earliestRelease = 0;
-  const epsilon = 5;
+  const epsilon = 6;
   function positions() {
     const y = window.scrollY;
     const offset = header.getBoundingClientRect().height;
     const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    return sections.map((section,i) => {
-      const rect = section.getBoundingClientRect();
-      const start = i === 0 ? 0 : Math.min(max,Math.max(0,rect.top+y-offset));
-      const end = Math.min(max,Math.max(start,rect.bottom+y-window.innerHeight));
-      return {start,end};
-    });
+    return sections.map((section,i) => i===0 ? 0 :
+      Math.min(max,Math.max(0,section.getBoundingClientRect().top+y-offset)));
   }
   function prolongLock() {
     clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(() => { locked = false; }, Math.max(180,earliestRelease-performance.now()));
+    releaseTimer = setTimeout(() => { locked = false; }, Math.max(170,earliestRelease-performance.now()));
   }
   function jump(top) {
     locked = true;
-    earliestRelease = performance.now() + (reduced.matches ? 180 : 650);
+    earliestRelease = performance.now() + (reduced.matches ? 150 : 540);
     window.scrollTo({top,behavior:reduced.matches?'instant':'smooth'});
     prolongLock();
   }
   window.addEventListener('wheel', event => {
-    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
+    if (!desktop.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     if (document.querySelector('dialog[open]')) return;
     if (event.target instanceof Element && event.target.closest('textarea,select,input,[contenteditable="true"]')) return;
     if (locked) { event.preventDefault(); prolongLock(); return; }
     const points = positions(), y = window.scrollY, down = event.deltaY > 0;
-    let index = 0;
-    for (let i=1;i<points.length;i++) if (points[i].start <= y+epsilon) index=i;
-    const current = points[index];
-    // Preserve reading access to content taller than the visible area.
-    if (down && y < current.end-epsilon) return;
-    if (!down && y > current.start+epsilon) return;
-    const next = index+(down?1:-1);
-    if (next < 0 || next >= points.length) return;
-    const target = points[next].start;
-    if (Math.abs(target-y)<=epsilon) return;
+    // Use the section immediately before/after the current viewport, regardless
+    // of its actual height. No normal-scroll exception for intermediate sections.
+    let next = -1;
+    if (down) next = points.findIndex(p => p > y+epsilon);
+    else for(let i=points.length-1;i>=0;i--) {if(points[i]<y-epsilon){next=i;break;}}
+    if (next<0) return;
     event.preventDefault();
-    jump(target);
+    jump(points[next]);
   },{passive:false});
-  // Direct links, keyboard navigation and touch are not trapped by the wheel lock.
   window.addEventListener('pagehide',()=>{clearTimeout(releaseTimer);locked=false;});
 })();
