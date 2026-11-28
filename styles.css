@@ -203,3 +203,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .home .hero-art { width:min(100%,420px); justify-self:center; aspect-ratio:1.2; }
   .home .hero-art :is(img,canvas) { width:min(155%,650px); }
 }
+
+/* Full-section navigation: never hide overflow or crop long content. */
+.home main > .section {
+  min-height:calc(100vh - var(--header));
+  min-height:calc(100dvh - var(--header));
+}
+@media (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  html:has(body.home) { scroll-snap-type:y proximity; scroll-padding-top:var(--header); }
+  .home main > section,.home > .footer { scroll-snap-align:start; }
+  .home main > .hero { scroll-snap-align:none; }
+}
