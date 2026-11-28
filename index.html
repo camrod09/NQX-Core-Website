@@ -7,7 +7,7 @@
   <meta name="description" content="NQXcore — technology for a more human healthcare experience.">
   <title>NQXcore — A better beginning to care</title>
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=q-arc-fix-1">
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -25,8 +25,8 @@
           <p>Technology designed around people, making healthcare feel more human.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <img class="q-arc q-arc--upper" src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
-          <img class="q-arc q-arc--lower" src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
+          <img class="q-arc q-arc--upper" src="assets/brand/q-upper.svg" alt="" width="4167" height="4167">
+          <img class="q-arc q-arc--lower" src="assets/brand/q-lower.svg" alt="" width="4167" height="4167">
         </div>
       </div>
     </section>
@@ -64,8 +64,8 @@
         running = true;
         const timing = { duration: 2400, easing: 'cubic-bezier(.42, 0, .32, 1)', fill: 'none' };
         animations = [
-          arcs[0].animate(frames([0, 92, 201, 307, 360]), timing),
-          arcs[1].animate(frames([0, 73, 181, 295, 360]), timing)
+          arcs[0].animate(frames([0, 90, 195, 304, 360]), timing),
+          arcs[1].animate(frames([0, 78, 180, 294, 360]), timing)
         ];
         const batch = animations;
         Promise.allSettled(batch.map(animation => animation.finished)).then(() => {
