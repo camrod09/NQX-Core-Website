@@ -283,3 +283,6 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home .hero-art :is(.q-mark-v18,.q-motion-v18) {
   filter:drop-shadow(var(--q-shadow-x,7px) var(--q-shadow-y,13px) var(--q-shadow-blur,15px) var(--q-shadow-colour,rgba(91,55,107,.30)));
 }
+
+/* Keep a single composited Q surface, including the animated shadow. */
+.home .hero-art .q-motion-v22 {filter:none;}
