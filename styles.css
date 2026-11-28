@@ -277,3 +277,9 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   transform:translate(-48.5%,-47.5%) perspective(1600px) rotateY(var(--q-flip,0deg));
   backface-visibility:visible;
 }
+
+/* A coloured cast shadow follows the actual alpha silhouette of the Q.
+   The resting image and animated canvas share the same lighting baseline. */
+.home .hero-art :is(.q-mark-v18,.q-motion-v18) {
+  filter:drop-shadow(var(--q-shadow-x,7px) var(--q-shadow-y,13px) var(--q-shadow-blur,15px) var(--q-shadow-colour,rgba(91,55,107,.30)));
+}
