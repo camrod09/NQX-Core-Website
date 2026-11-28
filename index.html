@@ -25,7 +25,8 @@
           <p>Technology designed around people, making healthcare feel more human.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <img src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
+          <img class="q-arc q-arc--upper" src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
+          <img class="q-arc q-arc--lower" src="assets/brand/symbol-dark.png" alt="" width="4167" height="4167">
         </div>
       </div>
     </section>
@@ -40,5 +41,65 @@
       <p>© 2026 NQXcore</p>
     </div>
   </footer>
+  <script>
+    // The two original arcs orbit the same centre, then reunite as the Q.
+    (() => {
+      const mark = document.querySelector('.hero-art');
+      const arcs = [...mark.querySelectorAll('.q-arc')];
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+      if (!arcs.every(arc => typeof arc.animate === 'function')) return;
+      const canAnimate = () => motion.matches && mouse.matches && !document.hidden;
+      let inside = false;
+      let running = false;
+      let timer = null;
+      let animations = [];
+      const pose = angle => 'translate(-50%, -50%) rotate(' + angle + 'deg)';
+      const frames = angles => angles.map((angle, i) => ({
+        transform: pose(angle), offset: [0, .22, .52, .82, 1][i]
+      }));
+      function chase() {
+        timer = null;
+        if (!inside || !canAnimate() || running) return;
+        running = true;
+        const timing = { duration: 2400, easing: 'cubic-bezier(.42, 0, .32, 1)', fill: 'none' };
+        animations = [
+          arcs[0].animate(frames([0, 92, 201, 307, 360]), timing),
+          arcs[1].animate(frames([0, 73, 181, 295, 360]), timing)
+        ];
+        const batch = animations;
+        Promise.allSettled(batch.map(animation => animation.finished)).then(() => {
+          if (animations !== batch) return;
+          running = false;
+          animations = [];
+          if (inside && canAnimate()) timer = setTimeout(chase, 3200);
+        });
+      }
+      mark.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return;
+        inside = true;
+        if (!running && timer === null) chase();
+      });
+      mark.addEventListener('pointerleave', () => {
+        inside = false;
+        clearTimeout(timer);
+        timer = null;
+        // Finish the current rotation naturally; never snap back on mouse exit.
+      });
+      function resetMotion() {
+        if (canAnimate()) return;
+        inside = false;
+        clearTimeout(timer);
+        timer = null;
+        const previous = animations;
+        animations = [];
+        running = false;
+        previous.forEach(animation => animation.cancel());
+      }
+      motion.addEventListener('change', resetMotion);
+      mouse.addEventListener('change', resetMotion);
+      document.addEventListener('visibilitychange', resetMotion);
+    })();
+  </script>
 </body>
 </html>
