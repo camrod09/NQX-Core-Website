@@ -114,3 +114,54 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home .hero{padding-top:var(--header)}
 .home .site-header.past-hero{background:linear-gradient(110deg,#eee3f2,#d6bfdd 54%,#c6a8d2);border-bottom:0;backdrop-filter:none}
 .hero-art [hidden]{display:none!important}
+
+/* Readable editorial hero: a single copy group and a separate brand mark. */
+.home .hero-inner {
+  min-height: clamp(530px, calc(86svh - var(--header)), 740px);
+  display: grid;
+  align-items: center;
+  padding-block: clamp(58px, 6vw, 96px);
+}
+.home .hero-bottom {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 80px);
+  align-items: center;
+}
+.home .hero-copy { padding-block: 0; min-width: 0; }
+.home .hero h1 {
+  font-size: clamp(32px, 3.65vw, 58px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.012em;
+  overflow-wrap: normal;
+}
+.home .hero-subheading {
+  font-size: clamp(23px, 2.2vw, 34px);
+  line-height: 1.4;
+  letter-spacing: 0;
+  max-width: 640px;
+  margin-top: 24px;
+}
+.home .hero-support {
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+  letter-spacing: 0;
+  margin-top: 18px;
+}
+.home .hero-copy .text-link { margin-top: 30px; font-size: 16px; }
+.home .hero-art { min-height: 0; aspect-ratio: 1; }
+.home .hero-art :is(img,canvas) { width: min(160%, 740px); top: 50%; transform: translate(-50%, -48%); }
+@media (max-width: 1050px) and (min-width: 741px) {
+  .home .hero-bottom { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 26px; }
+  .home .hero h1 { font-size: clamp(30px, 3.8vw, 42px); }
+}
+@media (max-width: 740px) {
+  .home .hero-inner { min-height: 0; padding-block: 52px 36px; }
+  .home .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .home .hero h1 { font-size: clamp(28px, 6.8vw, 43px); line-height: 1.15; }
+  .home .hero-subheading { font-size: clamp(22px, 4.6vw, 28px); margin-top: 20px; }
+  .home .hero-support { font-size: 17px; margin-top: 14px; }
+  .home .hero-copy .text-link { margin-top: 24px; }
+  .home .hero-art { width: min(100%, 420px); margin: 0 auto; aspect-ratio: 1.6; }
+  .home .hero-art :is(img,canvas) { width: min(108%, 470px); }
+}
