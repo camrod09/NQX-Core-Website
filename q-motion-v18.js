@@ -1,0 +1,90 @@
+/* NQXcore: one visible canvas, independent planar chase and Y-axis projection. */
+(() => {
+  const mark = document.querySelector('.hero-art');
+  const logo = mark?.querySelector('.q-mark-v18');
+  if (!logo || mark.dataset.motionReady) return;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'q-motion-v18';
+  canvas.hidden = true;
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  mark.dataset.motionReady = 'true';
+  mark.append(canvas);
+  const chaseMs = 2400, coinMs = 2600, pauseMs = 3200, lead = 45;
+  let frame = null, rest = null, started = null, inside = false, layers = [];
+  const allowed = () => motion.matches && !document.hidden;
+  const ready = () => logo.complete && logo.naturalWidth > 0;
+  const ease = t => t*t*t*(10+t*(-15+6*t));
+  const rad = d => d*Math.PI/180;
+  function clearRest() { if (rest !== null) clearTimeout(rest); rest = null; }
+  function staticLogo() { canvas.hidden = true; logo.hidden = false; }
+  function prepare() {
+    const size = Math.min(1600, Math.max(800, Math.ceil(logo.getBoundingClientRect().width * (devicePixelRatio || 1))));
+    const w = logo.naturalWidth, h = logo.naturalHeight;
+    const cut = Math.round(h*1810/4167), split = size*cut/h;
+    canvas.width = canvas.height = size;
+    ctx.imageSmoothingQuality = 'high';
+    layers = [[cut,h-cut,split,size-split],[0,cut,0,split]].map(([y,sh,dy,dh]) => {
+      const layer = document.createElement('canvas');
+      layer.width = layer.height = size;
+      const lc = layer.getContext('2d');
+      lc.imageSmoothingQuality = 'high';
+      lc.drawImage(logo,0,y,w,sh,0,dy,size,dh);
+      return layer;
+    });
+  }
+  function render(angle,extra,yAngle) {
+    const size=canvas.width, px=size*.485, py=size*.475;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,size,size);
+    // Orthographic projection of a flat mark rotating around its vertical axis.
+    // Both independently rotating strokes are projected together on EVERY frame.
+    ctx.translate(px,py);
+    ctx.scale(Math.cos(rad(yAngle)),1);
+    for(let i=0;i<2;i++) {
+      ctx.save();
+      ctx.rotate(rad(angle+(i===1?extra:0)));
+      ctx.drawImage(layers[i],-px,-py);
+      ctx.restore();
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+  }
+  function tick(now) {
+    if (!allowed()) { reset(); return; }
+    if (started === null) started = now;
+    const elapsed = Math.max(0,now-started);
+    const speed = 2/(chaseMs+coinMs);
+    let p,angle,yAngle=0;
+    if(elapsed<chaseMs) {
+      const t=elapsed/chaseMs;
+      p=t*t*(3-2*t)+chaseMs*speed*t*t*(t-1);
+      angle=360*p;
+    } else {
+      const t=Math.min(1,(elapsed-chaseMs)/coinMs);
+      p=t*t*(3-2*t)+coinMs*speed*t*(1-t)*(1-t);
+      angle=360*(1+p);
+      yAngle=360*ease(t);
+    }
+    // Lead is independent of projection. At the reverse face it is maximal.
+    render(angle,lead*Math.sin(Math.PI*p)**2,yAngle);
+    if(elapsed<chaseMs+coinMs) frame=requestAnimationFrame(tick);
+    else {frame=null;started=null;staticLogo();if(inside&&allowed())rest=setTimeout(spin,pauseMs);}
+  }
+  function spin() {
+    clearRest();
+    if(!inside||!allowed()||!ready()||frame!==null)return;
+    prepare();started=null;render(0,0,0);logo.hidden=true;canvas.hidden=false;
+    frame=requestAnimationFrame(tick);
+  }
+  function reset() {clearRest();if(frame!==null)cancelAnimationFrame(frame);frame=null;started=null;staticLogo();}
+  function mouse(event) {if(event.pointerType!=='mouse')return;inside=true;if(frame===null&&rest===null)spin();}
+  mark.addEventListener('pointerenter',mouse);
+  mark.addEventListener('pointermove',mouse,{passive:true});
+  mark.addEventListener('pointerleave',()=>{inside=false;clearRest();});
+  logo.addEventListener('load',()=>{if(inside&&frame===null)spin();});
+  function check(){if(!allowed()){inside=false;reset();}}
+  motion.addEventListener('change',check);
+  document.addEventListener('visibilitychange',check);
+})();
