@@ -171,3 +171,35 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
    begins below the initial viewport. The Q uses its original hover region. */
 .home .hero { min-height:100vh; min-height:100dvh; }
 .home .hero-art { pointer-events:auto; }
+
+/* Balance the full-screen composition: left-aligned copy, a centred CTA
+   beneath that copy, and a substantially larger Q on its own right-hand axis. */
+.home .hero-inner { grid-template-columns:minmax(0,1fr); }
+.home .hero-bottom {
+  width:100%;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+  gap:clamp(28px,4vw,64px);
+}
+.home .hero-copy { width:fit-content; max-width:100%; justify-self:start; }
+.home .hero-copy .text-link {
+  display:flex;
+  width:fit-content;
+  margin-inline:auto;
+}
+.home .hero-art { width:100%; justify-self:stretch; }
+.home .hero-art :is(img,canvas) {
+  width:min(190%,1040px);
+  left:50%;
+  top:50%;
+  transform:translate(-48.5%,-47.5%);
+}
+@media (max-width:1050px) and (min-width:741px) {
+  .home .hero-bottom { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:26px; }
+  .home .hero-art :is(img,canvas) { width: min(185%,880px); }
+}
+@media (max-width:740px) {
+  .home .hero-bottom { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .home .hero-copy { justify-self:center; }
+  .home .hero-art { width:min(100%,420px); justify-self:center; aspect-ratio:1.2; }
+  .home .hero-art :is(img,canvas) { width:min(155%,650px); }
+}
