@@ -33,32 +33,34 @@
   });
 })();
 
-/* Match the sticky header to the active section, including snap-scroll landings. */
+/* Synchronise navigation paint directly with scroll; no extra animation frame. */
 (() => {
   const header=document.querySelector('.home .site-header');
   if(!header)return;
   const sections=[...document.querySelectorAll('.home main > section,.home > .footer')];
-  let scheduled=false;
+  const toneOf=section=>section.id==='hero'?'hero':section.id==='vision'?'paper':
+    section.classList.contains('pipeline')||section.classList.contains('footer')?'plum':
+    section.id==='collaboration'?'gradient':'white';
+  let previousTone='';
   function update(){
-    scheduled=false;
-    const edge=header.getBoundingClientRect().bottom+1;
+    // Switch as the incoming section approaches the bar, before it lands.
+    const edge=header.getBoundingClientRect().bottom+18;
     const section=sections.find(el=>el.getBoundingClientRect().bottom>edge)||sections[sections.length-1];
     if(!section)return;
-    const tone=section.id==='hero'?'hero':section.id==='vision'?'paper':
-      section.classList.contains('pipeline')||section.classList.contains('footer')?'plum':
-      section.id==='collaboration'?'gradient':'white';
-    header.dataset.tone=tone;
+    const tone=toneOf(section);
+    if(tone!==previousTone){header.dataset.tone=tone;previousTone=tone;}
     if(tone==='gradient'){
       const rect=section.getBoundingClientRect();
       header.style.setProperty('--section-bg-height',rect.height+'px');
       header.style.setProperty('--section-bg-y',Math.min(0,rect.top-header.getBoundingClientRect().top)+'px');
     }
   }
-  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update);}}
-  addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',schedule,{passive:true});
-  if(document.fonts)document.fonts.ready.then(schedule);
-  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedule);sections.forEach(el=>observer.observe(el));}
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update,{passive:true});
+  addEventListener('pageshow',update);
+  if(document.fonts)document.fonts.ready.then(update);
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(update);sections.forEach(el=>observer.observe(el));}
+  header.querySelectorAll('img').forEach(img=>{if(img.decode)img.decode().catch(()=>{});});
   update();
 })();
 /* One wheel gesture always advances one desktop homepage section.

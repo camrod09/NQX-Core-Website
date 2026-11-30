@@ -286,3 +286,13 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
 /* Keep a single composited Q surface, including the animated shadow. */
 .home .hero-art .q-motion-v22 {filter:none;}
+
+/* Paint both original wordmarks up front and switch without a transition. */
+.home .site-header {transition:none;}
+.home .site-header .header-wordmark-dark,
+.home .site-header .header-wordmark-light {visibility:visible;transition:none;}
+.home .site-header .header-wordmark-dark {opacity:1;}
+.home .site-header .header-wordmark-light {opacity:0;}
+.home .site-header[data-tone="plum"] .header-wordmark-dark {visibility:visible;opacity:0;}
+.home .site-header[data-tone="plum"] .header-wordmark-light {visibility:visible;opacity:1;}
+.home .site-header .menu-toggle,.home .site-header .menu-icon i {transition:none;}
