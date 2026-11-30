@@ -210,8 +210,6 @@
    cards.forEach((card,i)=>{
      const active=i===selected;
      card.dataset.selected=String(active);
-     const link=card.querySelector('.featured-arrow');
-     if(link)link.tabIndex=active?0:-1;
    });
    dots.forEach((dot,i)=>{
      dot.classList.toggle('is-active',i===selected);
@@ -251,7 +249,7 @@
    }
  });
  stage.addEventListener('pointerdown',event=>{
-   if(event.button!==0||!event.isPrimary||event.target.closest('.featured-arrow'))return;
+   if(event.button!==0||!event.isPrimary)return;
    if(frame!==null){cancelAnimationFrame(frame);frame=null;}
    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,from:position,dragged:false};
  });

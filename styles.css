@@ -516,3 +516,6 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
  .pipeline-carousel[data-ready="true"] .featured-description{font-size:15px;}
 }
 @media(prefers-reduced-motion:reduce){.pipeline-dot::before{transition:none;}}
+
+/* Keep the carousel content-only; footer navigation remains available. */
+.home #pipeline .featured-pipeline-footer{justify-content:center;text-align:center;}
