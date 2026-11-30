@@ -520,13 +520,21 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 /* Keep the carousel content-only; footer navigation remains available. */
 .home #pipeline .featured-pipeline-footer{justify-content:center;text-align:center;}
 
-/* Homepage footer: the original Q, in white, with the same cinematic motion. */
+
+/* Preserve the original footer identity and copyright; replace only the navigation columns. */
 .home > .footer.footer-animation{
- position:relative;display:grid;place-items:center;min-height:calc(100vh - var(--header));min-height:calc(100dvh - var(--header));
- padding:0;overflow:hidden;isolation:isolate;background:var(--plum);
+ position:relative;display:flex;align-items:center;min-height:calc(100vh - var(--header));min-height:calc(100dvh - var(--header));
+ padding-block:64px 34px;overflow:hidden;isolation:isolate;background:var(--plum);
 }
-.footer-art{position:relative;width:min(100%,1040px);height:min(76vh,720px);height:min(76dvh,720px);}
-.footer-art :is(img,canvas){position:absolute;left:50%;top:50%;width:min(100%,1040px);height:auto;transform:translate(-48.5%,-47.5%);pointer-events:none;user-select:none;}
+.home .footer-animation .footer-grid{grid-template-columns:2fr 1fr 1fr;align-items:center;gap:40px;}
+.home .footer-animation .footer-identity{grid-column:1;}
+.footer-art{position:relative;grid-column:2/4;min-width:0;width:100%;height:clamp(240px,38vh,410px);}
+.footer-art :is(img,canvas){position:absolute;left:50%;top:50%;width:min(155%,820px);height:auto;transform:translate(-48.5%,-47.5%);pointer-events:none;user-select:none;}
 .footer-art [hidden]{display:none!important;}
-.footer-copyright{position:absolute;bottom:24px;left:0;right:0;text-align:center;margin:0;font-size:12px;color:#d6bfdd;opacity:.65;}
-@media(max-width:740px){.footer-art{height:min(72dvh,600px);width:100%;}.footer-art :is(img,canvas){width:min(145%,650px);}.footer-copyright{bottom:18px;}}
+.home .footer-animation .copyright{position:relative;z-index:1;}
+@media(max-width:740px){
+ .home .footer-animation .footer-grid{grid-template-columns:minmax(0,1fr);gap:24px;}
+ .home .footer-animation .footer-identity{grid-column:1;}
+ .footer-art{grid-column:1;height:clamp(220px,34dvh,340px);}
+ .footer-art :is(img,canvas){width:min(140%,650px);}
+}
