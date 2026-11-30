@@ -629,3 +629,15 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
  .collaboration-icon *{animation:none!important;}
  .collaboration-signal,.collaboration-pulse{display:none;}
 }
+
+/* Collaboration artwork: paired cortical profiles with bidirectional signal exchange. */
+.collaboration-icon.brain-exchange{width:min(100%,570px);color:var(--plum);}
+.brain-outline{opacity:.88;}
+.brain-signal{stroke-dasharray:13 87;stroke-dashoffset:100;animation:brain-exchange-flow 3.2s linear infinite;}
+.brain-signal-2{animation-direction:reverse;animation-delay:-1.1s;}
+.brain-signal-3{animation-delay:-2.15s;}
+@keyframes brain-exchange-flow{to{stroke-dashoffset:0;}}
+.brain-exchange-node{animation:brain-exchange-pulse 3.2s ease-in-out infinite;}
+@keyframes brain-exchange-pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+@media(max-width:760px){.collaboration-icon.brain-exchange{width:min(94%,370px);}}
+@media(prefers-reduced-motion:reduce){.brain-signal{display:none;}.brain-exchange-node{animation:none!important;}}
