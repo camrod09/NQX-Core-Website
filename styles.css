@@ -296,3 +296,30 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home .site-header[data-tone="plum"] .header-wordmark-dark {visibility:visible;opacity:0;}
 .home .site-header[data-tone="plum"] .header-wordmark-light {visibility:visible;opacity:1;}
 .home .site-header .menu-toggle,.home .site-header .menu-icon i {transition:none;}
+
+/* Blend navigation surfaces and ink with the actual scroll position. */
+.home .site-header[data-tone] {
+  background:transparent;
+  color:var(--nav-ink,#111111);
+  isolation:isolate;
+}
+.home .site-header[data-tone]::before,
+.home .site-header[data-tone]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-repeat:no-repeat;
+  transition:none;
+}
+.home .site-header[data-tone]::before {
+  background:var(--nav-base,transparent);
+  background-size:100% var(--nav-base-height,100%);
+  background-position:0 var(--nav-base-y,0px);
+}
+.home .site-header[data-tone]::after {
+  background:var(--nav-next,transparent);
+  background-size:100% var(--nav-next-height,100%);
+  background-position:0 var(--nav-next-y,0px);
+  opacity:var(--nav-blend,0);
+}
+.home .site-header .header-inner {position:relative;z-index:1;}
+.home .site-header[data-tone] .header-wordmark-dark {visibility:visible;opacity:1;}
+.home .site-header[data-tone] .header-wordmark-light {visibility:visible;opacity:var(--nav-light,0);}

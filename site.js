@@ -33,31 +33,50 @@
   });
 })();
 
-/* Synchronise navigation paint directly with scroll; no extra animation frame. */
+/* Blend header colours continuously as the section boundary approaches. */
 (() => {
   const header=document.querySelector('.home .site-header');
   if(!header)return;
   const sections=[...document.querySelectorAll('.home main > section,.home > .footer')];
+  if(!sections.length)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const toneOf=section=>section.id==='hero'?'hero':section.id==='vision'?'paper':
     section.classList.contains('pipeline')||section.classList.contains('footer')?'plum':
     section.id==='collaboration'?'gradient':'white';
-  let previousTone='';
+  const backgrounds={hero:'transparent',paper:'var(--paper)',white:'var(--surface)',plum:'var(--plum)',gradient:'var(--gradient)'};
+  const set=(key,value)=>{if(header.style.getPropertyValue(key)!==value)header.style.setProperty(key,value);};
+  const clamp=t=>Math.max(0,Math.min(1,t));
   function update(){
-    // Switch as the incoming section approaches the bar, before it lands.
-    const edge=header.getBoundingClientRect().bottom+18;
-    const section=sections.find(el=>el.getBoundingClientRect().bottom>edge)||sections[sections.length-1];
-    if(!section)return;
-    const tone=toneOf(section);
-    if(tone!==previousTone){header.dataset.tone=tone;previousTone=tone;}
-    if(tone==='gradient'){
-      const rect=section.getBoundingClientRect();
-      header.style.setProperty('--section-bg-height',rect.height+'px');
-      header.style.setProperty('--section-bg-y',Math.min(0,rect.top-header.getBoundingClientRect().top)+'px');
+    const bounds=header.getBoundingClientRect(),edge=bounds.bottom;
+    const rects=sections.map(el=>el.getBoundingClientRect());
+    let index=rects.findIndex(rect=>rect.bottom>edge+.5);
+    if(index<0)index=sections.length-1;
+    const next=Math.min(index+1,sections.length-1);
+    const currentTone=toneOf(sections[index]),nextTone=toneOf(sections[next]);
+    const distance=Math.max(0,rects[index].bottom-edge);
+    const span=Math.min(220,Math.max(120,bounds.height*2.25));
+    const t=next===index||reduced.matches?0:clamp(1-distance/span);
+    const blend=t*t*(3-2*t);
+    const darkA=currentTone==='plum'?1:0,darkB=nextTone==='plum'?1:0;
+    const light=darkA+(darkB-darkA)*blend;
+    function surface(key,tone,rect){
+      set('--nav-'+key,backgrounds[tone]);
+      set('--nav-'+key+'-height',tone==='gradient'?rect.height+'px':'100%');
+      set('--nav-'+key+'-y',tone==='gradient'?Math.min(0,rect.top-bounds.top)+'px':'0px');
     }
+    surface('base',currentTone,rects[index]);
+    surface('next',nextTone,rects[next]);
+    // A transparent incoming hero must fade the outgoing surface as well.
+    // In normal document order the hero is first; this also handles reverse scroll.
+    set('--nav-blend',blend.toFixed(4));
+    set('--nav-light',light.toFixed(4));
+    const ink=Math.round(17+238*light);
+    set('--nav-ink','rgb('+ink+','+ink+','+ink+')');
+    if(header.dataset.tone!==currentTone)header.dataset.tone=currentTone;
   }
-  addEventListener('scroll',update,{passive:true});
-  addEventListener('resize',update,{passive:true});
-  addEventListener('pageshow',update);
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update,{passive:true});
+  window.addEventListener('pageshow',update);
   if(document.fonts)document.fonts.ready.then(update);
   if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(update);sections.forEach(el=>observer.observe(el));}
   header.querySelectorAll('img').forEach(img=>{if(img.decode)img.decode().catch(()=>{});});
@@ -72,7 +91,7 @@
   const desktop = matchMedia('(min-width: 761px) and (min-height: 650px) and (any-pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (!header || sections.length < 2) return;
-  let locked = false, releaseTimer = 0, earliestRelease = 0;
+  let locked = false, releaseTimer = 0, earliestRelease = 0, animationFrame = null;
   const epsilon = 6;
   function positions() {
     const y = window.scrollY;
@@ -86,9 +105,26 @@
     releaseTimer = setTimeout(() => { locked = false; }, Math.max(170,earliestRelease-performance.now()));
   }
   function jump(top) {
-    locked = true;
-    earliestRelease = performance.now() + (reduced.matches ? 150 : 540);
-    window.scrollTo({top,behavior:reduced.matches?'instant':'smooth'});
+    locked=true;
+    if(animationFrame!==null)cancelAnimationFrame(animationFrame);
+    const from=window.scrollY,delta=top-from;
+    if(reduced.matches){
+      window.scrollTo({top,behavior:'instant'});
+      earliestRelease=performance.now()+150;
+      prolongLock();return;
+    }
+    // One continuous eased glide, with a soft start and exact landing.
+    const duration=Math.min(1050,Math.max(750,Math.abs(delta)*.5+350));
+    const begin=performance.now();
+    earliestRelease=begin+duration+90;
+    function tick(now){
+      const t=Math.min(1,Math.max(0,(now-begin)/duration));
+      const eased=t*t*t*(10+t*(-15+6*t));
+      window.scrollTo({top:from+delta*eased,behavior:'instant'});
+      if(t<1)animationFrame=requestAnimationFrame(tick);
+      else{animationFrame=null;window.scrollTo({top,behavior:'instant'});prolongLock();}
+    }
+    animationFrame=requestAnimationFrame(tick);
     prolongLock();
   }
   window.addEventListener('wheel', event => {
@@ -107,5 +143,5 @@
     event.preventDefault();
     jump(points[next]);
   },{passive:false});
-  window.addEventListener('pagehide',()=>{clearTimeout(releaseTimer);locked=false;});
+  window.addEventListener('pagehide',()=>{clearTimeout(releaseTimer);if(animationFrame!==null)cancelAnimationFrame(animationFrame);animationFrame=null;locked=false;});
 })();
