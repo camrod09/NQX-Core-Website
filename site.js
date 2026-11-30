@@ -137,6 +137,15 @@
     if(location.hash!=='#pipeline')history.pushState(null,'','#pipeline');
     jump(positions()[index]);
   });
+  const enquiryLink=document.querySelector('#collaboration a[href="#contact-form"]');
+  if(enquiryLink)enquiryLink.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const index=sections.findIndex(section=>section.id==='contact-form');
+    if(index<0)return;
+    event.preventDefault();
+    if(location.hash!=='#contact-form')history.pushState(null,'','#contact-form');
+    jump(positions()[index]);
+  });
   window.addEventListener('wheel', event => {
     if (!desktop.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;

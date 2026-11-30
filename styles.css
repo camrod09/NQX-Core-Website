@@ -604,3 +604,28 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
  .home .footer-animation .footer-art :is(img,canvas) {width:min(113%,540px,76dvh);}
  .home .footer-animation .copyright {grid-row:3;}
 }
+
+/* Collaboration: three pathways meet, then travel outward together. */
+.home #collaboration .collaboration-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:center;gap:clamp(25px,5vw,88px);}
+.home #collaboration .collaboration-copy{min-width:0;}
+.home #collaboration .collaboration-copy h2{max-width:790px;}
+.home #collaboration .collaboration-copy .section-intro{max-width:710px;}
+.home #collaboration .collaboration-copy .text-link{font-size:16px;margin-top:24px;}
+.collaboration-art{display:grid;place-items:center;min-width:0;}
+.collaboration-icon{display:block;width:min(100%,480px);height:auto;overflow:visible;color:var(--plum);}
+.collaboration-signal{stroke-dasharray:10 90;stroke-dashoffset:100;animation:collaboration-flow 5s linear infinite;}
+.collaboration-signal.signal-2{animation-delay:-1.2s;}
+.collaboration-signal.signal-3{animation-delay:-2.4s;}
+.collaboration-pulse{transform-origin:210px 210px;animation:collaboration-pulse 3.6s ease-out infinite;}
+.collaboration-orbits{transform-origin:210px 210px;animation:collaboration-orbit 45s linear infinite;}
+@keyframes collaboration-flow{to{stroke-dashoffset:0;}}
+@keyframes collaboration-pulse{0%{transform:scale(.55);opacity:.7;}75%,100%{transform:scale(1.8);opacity:0;}}
+@keyframes collaboration-orbit{to{transform:rotate(360deg);}}
+@media(max-width:760px){
+ .home #collaboration .collaboration-layout{grid-template-columns:1fr;gap:28px;}
+ .collaboration-icon{width:min(74%,280px);}
+}
+@media(prefers-reduced-motion:reduce){
+ .collaboration-icon *{animation:none!important;}
+ .collaboration-signal,.collaboration-pulse{display:none;}
+}
