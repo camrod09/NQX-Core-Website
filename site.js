@@ -146,16 +146,27 @@
   window.addEventListener('pagehide',()=>{clearTimeout(releaseTimer);if(animationFrame!==null)cancelAnimationFrame(animationFrame);animationFrame=null;locked=false;});
 })();
 
-/* Clinical gap: single card, invisible left/right hit areas. */
+/* Clinical gap: one card, side hit areas and synchronised pagination. */
 (() => {
  const deck=document.querySelector('[data-gap-deck]');
  if(!deck)return;
  const cards=[...deck.querySelectorAll('[data-gap-card]')];
+ const dots=[...deck.querySelectorAll('[data-gap-dot]')];
  const previous=deck.querySelector('[data-gap-prev]'),next=deck.querySelector('[data-gap-next]');
- if(cards.length<2||!previous||!next)return;
+ if(cards.length<2||dots.length!==cards.length||!previous||!next)return;
  let current=0;
- function move(direction){cards[current].hidden=true;current=(current+direction+cards.length)%cards.length;cards[current].hidden=false;}
- previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+ function sync(){
+   cards.forEach((card,i)=>{card.hidden=i!==current;});
+   dots.forEach((dot,i)=>{
+     dot.classList.toggle('is-active',i===current);
+     if(i===current)dot.setAttribute('aria-current','true');
+     else dot.removeAttribute('aria-current');
+   });
+ }
+ function move(direction){current=(current+direction+cards.length)%cards.length;sync();}
+ previous.addEventListener('click',()=>move(-1));
+ next.addEventListener('click',()=>move(1));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>{current=i;sync();}));
  deck.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}});
- cards.forEach((card,i)=>{card.hidden=i!==0;});deck.dataset.ready='true';
+ sync();deck.dataset.ready='true';
 })();

@@ -369,3 +369,21 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home #clinical-gap .gap-card{min-height:300px;padding:28px 24px;}
 }
 @media(prefers-reduced-motion:reduce){.gap-deck[data-ready="true"] .gap-card:not([hidden]),.gap-icon *{animation:none!important;}}
+
+/* Rounded, lightly outlined card and understated, clickable pagination. */
+.home #clinical-gap .gap-card {
+  border:1px solid #d6bfdd;
+  border-radius:24px;
+  background:#f2ebf5;
+}
+.gap-stage {position:relative;isolation:isolate;border-radius:24px;}
+.gap-hit {border-radius:0;}
+.gap-hit-prev {border-radius:24px 0 0 24px;}
+.gap-hit-next {border-radius:0 24px 24px 0;}
+.gap-dots {display:flex;align-items:center;justify-content:center;gap:0;margin-top:10px;}
+.gap-dot {position:relative;display:grid;place-items:center;width:23px;height:30px;padding:0;border:0;background:transparent;cursor:pointer;appearance:none;}
+.gap-dot::before {content:"";display:block;width:9px;height:9px;border-radius:50%;background:#d6bfdd;transition:background .2s ease,transform .2s ease;}
+.gap-dot.is-active::before {background:#795389;transform:scale(1.13);}
+.gap-dot:hover::before {background:#9e79ae;}
+.gap-dot:focus-visible {outline:2px solid #9e79ae;outline-offset:-3px;border-radius:8px;}
+@media(prefers-reduced-motion:reduce){.gap-dot::before{transition:none;}}
