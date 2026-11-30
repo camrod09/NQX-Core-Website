@@ -387,3 +387,23 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .gap-dot:hover::before {background:#9e79ae;}
 .gap-dot:focus-visible {outline:2px solid #9e79ae;outline-offset:-3px;border-radius:8px;}
 @media(prefers-reduced-motion:reduce){.gap-dot::before{transition:none;}}
+
+/* Restore discreet citations without blocking the left/right card hit areas. */
+.home #clinical-gap .gap-card {position:relative;z-index:3;pointer-events:none;}
+.home #clinical-gap .gap-card p:not(.stat-value){position:relative;}
+.gap-citation{pointer-events:auto;display:inline;}
+.home #clinical-gap .gap-ref-link{color:#795389;font-weight:400;text-decoration:none;cursor:help;pointer-events:auto;}
+.home #clinical-gap .gap-ref-link:hover,.home #clinical-gap .gap-ref-link:focus-visible{text-decoration:underline;}
+.gap-ref-tooltip{
+  position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);
+  width:max-content;max-width:min(310px,100%);padding:12px 16px;
+  color:#f8f6f8;background:#1c101a;border-radius:10px;
+  box-shadow:0 6px 24px rgba(28,16,26,.13);
+  font-size:13px;font-weight:400;line-height:1.5;letter-spacing:0;text-align:left;
+  visibility:hidden;opacity:0;pointer-events:none;z-index:5;
+  transition:opacity .15s ease,transform .15s ease,visibility .15s;
+}
+.gap-citation:hover .gap-ref-tooltip,.gap-citation:focus-within .gap-ref-tooltip{
+  visibility:visible;opacity:1;transform:translate(-50%,0);
+}
+@media(prefers-reduced-motion:reduce){.gap-ref-tooltip{transition:none;}}
