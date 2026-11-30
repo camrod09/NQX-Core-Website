@@ -519,3 +519,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
 /* Keep the carousel content-only; footer navigation remains available. */
 .home #pipeline .featured-pipeline-footer{justify-content:center;text-align:center;}
+
+/* Homepage footer: the original Q, in white, with the same cinematic motion. */
+.home > .footer.footer-animation{
+ position:relative;display:grid;place-items:center;min-height:calc(100vh - var(--header));min-height:calc(100dvh - var(--header));
+ padding:0;overflow:hidden;isolation:isolate;background:var(--plum);
+}
+.footer-art{position:relative;width:min(100%,1040px);height:min(76vh,720px);height:min(76dvh,720px);}
+.footer-art :is(img,canvas){position:absolute;left:50%;top:50%;width:min(100%,1040px);height:auto;transform:translate(-48.5%,-47.5%);pointer-events:none;user-select:none;}
+.footer-art [hidden]{display:none!important;}
+.footer-copyright{position:absolute;bottom:24px;left:0;right:0;text-align:center;margin:0;font-size:12px;color:#d6bfdd;opacity:.65;}
+@media(max-width:740px){.footer-art{height:min(72dvh,600px);width:100%;}.footer-art :is(img,canvas){width:min(145%,650px);}.footer-copyright{bottom:18px;}}
