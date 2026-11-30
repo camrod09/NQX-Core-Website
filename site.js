@@ -127,6 +127,16 @@
     animationFrame=requestAnimationFrame(tick);
     prolongLock();
   }
+  // Use the same eased section navigation for the hero technology link.
+  const technologyLink=document.querySelector('.hero-copy a[href="#pipeline"]');
+  if(technologyLink)technologyLink.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const index=sections.findIndex(section=>section.id==='pipeline');
+    if(index<0)return;
+    event.preventDefault();
+    if(location.hash!=='#pipeline')history.pushState(null,'','#pipeline');
+    jump(positions()[index]);
+  });
   window.addEventListener('wheel', event => {
     if (!desktop.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
