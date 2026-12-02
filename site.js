@@ -165,44 +165,90 @@
   window.addEventListener('pagehide',()=>{clearTimeout(releaseTimer);if(animationFrame!==null)cancelAnimationFrame(animationFrame);animationFrame=null;locked=false;});
 })();
 
-/* Clinical gap: one card, side hit areas and synchronised pagination. */
+/* Clinical gap: continuous horizontal swipes with manual controls and automatic playback. */
 (() => {
  const deck=document.querySelector('[data-gap-deck]');
  if(!deck)return;
+ const stage=deck.querySelector('.gap-stage');
  const cards=[...deck.querySelectorAll('[data-gap-card]')];
  const dots=[...deck.querySelectorAll('[data-gap-dot]')];
  const previous=deck.querySelector('[data-gap-prev]'),next=deck.querySelector('[data-gap-next]');
- if(cards.length<2||dots.length!==cards.length||!previous||!next)return;
- let current=0;
- function sync(){
-   cards.forEach((card,i)=>{card.hidden=i!==current;});
+ if(!stage||cards.length<2||dots.length!==cards.length||!previous||!next)return;
+ const dwell=5000,duration=620,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let current=0,timer=null,inView=false,transition=null,gesture=null,suppressClick=false;
+ const mod=n=>(n+cards.length)%cards.length;
+ function sync(keep=-1){
+   cards.forEach((card,i)=>{
+     card.hidden=i!==current&&i!==keep;
+     card.inert=i!==current;
+     if(i===current)card.removeAttribute('aria-hidden');else card.setAttribute('aria-hidden','true');
+   });
    dots.forEach((dot,i)=>{
      dot.classList.toggle('is-active',i===current);
-     if(i===current)dot.setAttribute('aria-current','true');
-     else dot.removeAttribute('aria-current');
+     if(i===current)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');
    });
  }
- // Automatically cycle all clinical statistics; restart the dwell after manual navigation.
- const dwell=5000,reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let timer=null,inView=false;
  function stop(){if(timer!==null)clearTimeout(timer);timer=null;}
- function allowed(){return inView&&!document.hidden&&!reduced.matches&&!deck.querySelector(':focus-visible')&&!deck.querySelector('.gap-card a:hover');}
- function schedule(){stop();if(allowed())timer=setTimeout(()=>{timer=null;if(allowed())move(1);},dwell);}
- function move(direction){current=(current+direction+cards.length)%cards.length;sync();schedule();}
+ function allowed(){return inView&&!document.hidden&&!reduced.matches&&!gesture&&!deck.querySelector(':focus-visible')&&!deck.querySelector('.gap-card a:hover');}
+ function schedule(){
+   stop();
+   if(allowed()&&!transition)timer=setTimeout(()=>{timer=null;if(allowed())move(1,true);},dwell);
+ }
+ function settle(){
+   const old=transition;transition=null;
+   if(old)old.animations.forEach(animation=>animation.cancel());
+   stage.classList.remove('gap-sliding');sync();
+ }
+ function select(target,direction=1,automatic=false){
+   stop();if(transition)settle();
+   target=mod(target);
+   if(target===current){schedule();return;}
+   const old=current;current=target;
+   stage.setAttribute('aria-live',automatic?'off':'polite');
+   if(reduced.matches||typeof cards[old].animate!=='function'){sync();schedule();return;}
+   stage.classList.add('gap-sliding');sync(old);
+   const outgoing=cards[old],incoming=cards[current];
+   const options={duration,easing:'cubic-bezier(.32,.72,.23,1)',fill:'both'};
+   const offset=direction<0?-100:100;
+   const animations=[
+    outgoing.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+(-offset)+'%,0,0)'}],options),
+    incoming.animate([{transform:'translate3d('+offset+'%,0,0)'},{transform:'translate3d(0,0,0)'}],options)
+   ];
+   const state={animations};transition=state;
+   Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+     if(transition!==state)return;
+     settle();schedule();
+   });
+ }
+ function move(direction,automatic=false){select(current+direction,direction,automatic);}
  previous.addEventListener('click',()=>move(-1));
  next.addEventListener('click',()=>move(1));
- dots.forEach((dot,i)=>dot.addEventListener('click',()=>{current=i;sync();schedule();}));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>{
+   const forward=mod(i-current);select(i,forward<=cards.length/2?1:-1);
+ }));
  deck.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}});
+ stage.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='mouse'||event.target.closest('a')||!event.isPrimary)return;
+   gesture={id:event.pointerId,x:event.clientX,y:event.clientY};stop();
+ });
+ stage.addEventListener('pointerup',event=>{
+   if(!gesture||gesture.id!==event.pointerId)return;
+   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;gesture=null;
+   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25){
+     suppressClick=true;setTimeout(()=>{suppressClick=false;},350);move(dx<0?1:-1);
+   }else schedule();
+ });
+ stage.addEventListener('pointercancel',()=>{gesture=null;schedule();});
+ stage.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopImmediatePropagation();suppressClick=false;}},true);
  deck.addEventListener('pointerover',event=>{if(event.target.closest('.gap-card a'))stop();});
  deck.addEventListener('pointerout',event=>{if(event.target.closest('.gap-card a'))queueMicrotask(schedule);});
  deck.addEventListener('focusin',schedule);
  deck.addEventListener('focusout',()=>queueMicrotask(schedule));
- document.addEventListener('visibilitychange',schedule);
- reduced.addEventListener('change',schedule);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&transition)settle();schedule();});
+ reduced.addEventListener('change',()=>{if(reduced.matches&&transition)settle();schedule();});
  sync();deck.dataset.ready='true';
  if(typeof IntersectionObserver==='function'){
-   const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.35;schedule();},{threshold:[0,.35]});
+   const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.35;if(!inView&&transition)settle();schedule();},{threshold:[0,.35]});
    observer.observe(deck);
  }else{inView=true;schedule();}
 })();
-

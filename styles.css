@@ -780,3 +780,10 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
  .home .footer-animation .footer-art{--q-art-height:clamp(220px,42dvh,380px);}
  .home .footer-animation .footer-art :is(img,canvas){width:min(113%,540px,76dvh,calc(var(--q-art-height)*1.18));}
 }
+
+/* Clinical statistics: swipe the outgoing and incoming cards together. */
+.home #clinical-gap .gap-deck[data-ready="true"] .gap-card:not([hidden]){animation:none;}
+.home #clinical-gap .gap-stage{touch-action:pan-y;}
+.home #clinical-gap .gap-stage .gap-hit{touch-action:pan-y;}
+.home #clinical-gap .gap-stage.gap-sliding{overflow:hidden;}
+.home #clinical-gap .gap-stage.gap-sliding .gap-card{will-change:transform;}
