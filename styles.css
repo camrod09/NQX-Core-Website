@@ -756,3 +756,11 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 @media(prefers-reduced-motion:reduce){
  .product-chase-stroke{animation:none;}
 }
+
+/* Separate the trade mark from the legal company identity. */
+.footer .footer-company{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;}
+.footer .footer-trademark{font-size:clamp(19px,1.65vw,25px);line-height:1.25;letter-spacing:-.025em;color:#f4eaf5;overflow-wrap:anywhere;}
+.footer .footer-trademark sup{font-size:.48em;line-height:0;vertical-align:super;margin-left:2px;letter-spacing:0;}
+.footer .footer-legal-name{font-size:14px;line-height:1.4;color:var(--lilac);}
+.footer .footer-bottom{align-items:flex-end;}
+@media(max-width:540px){.footer .footer-bottom{align-items:flex-start;}}
