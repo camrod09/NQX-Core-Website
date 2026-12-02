@@ -641,3 +641,9 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 @keyframes brain-exchange-pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
 @media(max-width:760px){.collaboration-icon.brain-exchange{width:min(94%,370px);}}
 @media(prefers-reduced-motion:reduce){.brain-signal{display:none;}.brain-exchange-node{animation:none!important;}}
+
+/* Australian business identity: discreet, aligned with the existing brand palette. */
+.footer .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;color:var(--lilac);}
+.footer-origin{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:13px;letter-spacing:0;}
+.footer-origin img{display:block;width:28px;height:14px;flex:none;border-radius:1px;box-shadow:0 0 0 1px #d6bfdd30;}
+@media(max-width:540px){.footer .footer-bottom{align-items:flex-start;flex-direction:column;gap:12px;}}
