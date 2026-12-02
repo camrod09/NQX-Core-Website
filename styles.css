@@ -711,3 +711,48 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .home #pipeline .product-photo::after{opacity:.12;}
 @media(min-width:761px) and (max-height:800px){.home #pipeline .product-pair .product-photo{--photo-size:clamp(126px,18vh,154px);margin:10px 0;}}
 @media(max-width:760px){.home #pipeline .product-pair .product-photo{--photo-size:180px;margin:18px 0;}}
+
+/* Tail-free NQXcore chasing arcs orbit the photographs, never the photographs themselves. */
+.home #pipeline .product-pair .product-photo{
+ overflow:visible;
+ margin:clamp(19px,2.6vh,28px) 0;
+}
+.home #pipeline .product-photo::after{border-radius:50%;}
+.product-chase-ring{
+ display:block;position:absolute;inset:-12px;
+ width:calc(100% + 24px);height:calc(100% + 24px);
+ max-width:none;max-height:none;
+ z-index:2;overflow:visible;pointer-events:none;
+ color:var(--plum);
+}
+.product-chase-stroke{
+ stroke:currentColor;stroke-width:2.8;stroke-linecap:round;
+ transform-origin:50% 50%;transform-box:view-box;
+}
+.product-chase-a{transform:rotate(-110deg);animation:product-chase-a 5.2s linear infinite;}
+.product-chase-b{transform:rotate(60deg);animation:product-chase-b 5.2s linear infinite;}
+@keyframes product-chase-a{
+ 0%{transform:rotate(-110deg);}
+ 25%{transform:rotate(-12deg);}
+ 50%{transform:rotate(82deg);}
+ 75%{transform:rotate(154deg);}
+ 100%{transform:rotate(250deg);}
+}
+@keyframes product-chase-b{
+ 0%{transform:rotate(60deg);}
+ 25%{transform:rotate(134deg);}
+ 50%{transform:rotate(228deg);}
+ 75%{transform:rotate(342deg);}
+ 100%{transform:rotate(420deg);}
+}
+.product-photo-mri .product-chase-stroke{animation-delay:-1.3s;}
+@media(min-width:761px) and (max-height:800px){
+ .home #pipeline .product-pair .product-photo{margin:17px 0;}
+ .product-chase-ring{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);}
+}
+@media(max-width:760px){
+ .home #pipeline .product-pair .product-photo{margin:25px 0;}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-chase-stroke{animation:none;}
+}
