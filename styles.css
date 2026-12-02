@@ -647,3 +647,7 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .footer-origin{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:13px;letter-spacing:0;}
 .footer-origin img{display:block;width:28px;height:14px;flex:none;border-radius:1px;box-shadow:0 0 0 1px #d6bfdd30;}
 @media(max-width:540px){.footer .footer-bottom{align-items:flex-start;flex-direction:column;gap:12px;}}
+
+/* Two-product cover flow: retain the same animation and responsive controls. */
+.pipeline-carousel:not([data-ready="true"]) .pipeline-stage{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;}
+@media(max-width:760px){.pipeline-carousel:not([data-ready="true"]) .pipeline-stage{grid-template-columns:none;grid-auto-columns:min(82vw,340px);justify-content:start;}}

@@ -190,7 +190,7 @@
  sync();deck.dataset.ready='true';
 })();
 
-/* Continuous six-card cover flow: select, drag, swipe, or use arrow keys. */
+/* Continuous product cover flow: select, drag, swipe, or use arrow keys. */
 (() => {
  const root=document.querySelector('[data-pipeline-carousel]');
  if(!root)return;
@@ -198,7 +198,7 @@
  const cards=[...root.querySelectorAll('[data-pipeline-card]')];
  const dots=[...root.querySelectorAll('[data-pipeline-dot]')];
  const announce=root.querySelector('[data-pipeline-announcement]');
- if(!stage||cards.length!==6||dots.length!==cards.length)return;
+ if(!stage||cards.length<2||dots.length!==cards.length)return;
  const count=cards.length,reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let position=0,selected=0,frame=null,step=160,gesture=null,suppressUntil=0;
  let autoplay=null,inView=false;
@@ -211,10 +211,23 @@
    const cardWidth=cards[0].offsetWidth||Math.min(340,w*.76);
    // Leave six individually visible edges on wide screens; on narrow screens
    // keep the selected card readable, with neighbours peeking in at the sides.
-   step=w<600?Math.max(67,w*.23):Math.min(205,Math.max(85,(w-cardWidth*.70)/5.8));
+   step=count===2?Math.min(cardWidth*1.02,Math.max(72,(w-cardWidth)*.83)):w<600?Math.max(67,w*.23):Math.min(205,Math.max(85,(w-cardWidth*.70)/5.8));
    paint();
  }
  function paint(){
+   if(count===2){
+     // A continuous two-card orbit: foreground card to the left of centre,
+     // its companion to the right. Both swap along opposite curved paths.
+     cards.forEach((card,i)=>{
+       const phase=Math.PI*(i-position),front=(1+Math.cos(phase))/2,turn=Math.sin(phase);
+       const x=step*(-.5*Math.cos(phase)+.78*turn),y=-18*(1-front),z=-95*(1-front);
+       const scale=.87+.13*front,yaw=-16*(1-front)+11*turn;
+       card.style.transform='translate3d(calc(-50% + '+x.toFixed(2)+'px),calc(-50% + '+y.toFixed(2)+'px),'+z.toFixed(2)+'px) rotateY('+yaw.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
+       card.style.zIndex=String(Math.round(60+40*front+turn*.2));
+       card.style.opacity=String((.76+.24*front).toFixed(3));
+     });
+     return;
+   }
    cards.forEach((card,i)=>{
      const r=relative(i,position),a=Math.abs(r),side=Math.sign(r);
      const x=r*step,scale=1-.10*Math.min(a,3.3),yaw=-side*Math.min(a*18,43);
