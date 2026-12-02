@@ -764,3 +764,19 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .footer .footer-legal-name{font-size:14px;line-height:1.4;color:var(--lilac);}
 .footer .footer-bottom{align-items:flex-end;}
 @media(max-width:540px){.footer .footer-bottom{align-items:flex-start;}}
+
+/* Use a discreet superscript for the trade mark, without changing headline weight. */
+.home .hero h1 .hero-trademark{font-size:.40em;line-height:0;vertical-align:super;letter-spacing:0;margin-left:.06em;white-space:nowrap;}
+/* Keep the footer's swept Q silhouette within the allotted artwork area. */
+.home .footer-animation .footer-art{--q-art-height:clamp(340px,62vh,650px);height:var(--q-art-height);}
+.home .footer-animation .footer-art :is(img,canvas){
+ width:min(129%,938px,calc(105dvh - var(--header)),calc(var(--q-art-height)*1.18));
+ transform:translate(-48.5%,-47.5%);
+}
+@media(min-width:741px) and (max-height:780px){
+ .home .footer-animation .footer-art{--q-art-height:clamp(300px,57vh,470px);}
+}
+@media(max-width:740px){
+ .home .footer-animation .footer-art{--q-art-height:clamp(220px,42dvh,380px);}
+ .home .footer-animation .footer-art :is(img,canvas){width:min(113%,540px,76dvh,calc(var(--q-art-height)*1.18));}
+}
