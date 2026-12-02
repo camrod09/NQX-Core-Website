@@ -182,11 +182,27 @@
      else dot.removeAttribute('aria-current');
    });
  }
- function move(direction){current=(current+direction+cards.length)%cards.length;sync();}
+ // Automatically cycle all clinical statistics; restart the dwell after manual navigation.
+ const dwell=5000,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let timer=null,inView=false;
+ function stop(){if(timer!==null)clearTimeout(timer);timer=null;}
+ function allowed(){return inView&&!document.hidden&&!reduced.matches&&!deck.querySelector(':focus-visible')&&!deck.querySelector('.gap-card a:hover');}
+ function schedule(){stop();if(allowed())timer=setTimeout(()=>{timer=null;if(allowed())move(1);},dwell);}
+ function move(direction){current=(current+direction+cards.length)%cards.length;sync();schedule();}
  previous.addEventListener('click',()=>move(-1));
  next.addEventListener('click',()=>move(1));
- dots.forEach((dot,i)=>dot.addEventListener('click',()=>{current=i;sync();}));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>{current=i;sync();schedule();}));
  deck.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}});
+ deck.addEventListener('pointerover',event=>{if(event.target.closest('.gap-card a'))stop();});
+ deck.addEventListener('pointerout',event=>{if(event.target.closest('.gap-card a'))queueMicrotask(schedule);});
+ deck.addEventListener('focusin',schedule);
+ deck.addEventListener('focusout',()=>queueMicrotask(schedule));
+ document.addEventListener('visibilitychange',schedule);
+ reduced.addEventListener('change',schedule);
  sync();deck.dataset.ready='true';
+ if(typeof IntersectionObserver==='function'){
+   const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.35;schedule();},{threshold:[0,.35]});
+   observer.observe(deck);
+ }else{inView=true;schedule();}
 })();
 
