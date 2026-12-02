@@ -651,3 +651,18 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 /* Two-product cover flow: retain the same animation and responsive controls. */
 .pipeline-carousel:not([data-ready="true"]) .pipeline-stage{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;}
 @media(max-width:760px){.pipeline-carousel:not([data-ready="true"]) .pipeline-stage{grid-template-columns:none;grid-auto-columns:min(82vw,340px);justify-content:start;}}
+
+/* Flat two-card showcase: one full card at a time, sliding gently in either direction. */
+.home #pipeline .pipeline-carousel[data-ready="true"] .pipeline-stage{
+ max-width:780px;margin-inline:auto;perspective:none;
+}
+.home #pipeline .pipeline-carousel[data-ready="true"] .featured-product{
+ width:min(460px,88%);box-shadow:0 10px 25px #0e070d35;
+}
+.home #pipeline .pipeline-carousel[data-ready="true"] .featured-product h3{
+ font-size:clamp(24px,2.3vw,34px);
+}
+@media(max-width:760px){
+ .home #pipeline .pipeline-carousel[data-ready="true"] .pipeline-stage{max-width:480px;margin-inline:auto;height:420px;}
+ .home #pipeline .pipeline-carousel[data-ready="true"] .featured-product{width:min(100%,340px);height:390px;}
+}

@@ -211,20 +211,18 @@
    const cardWidth=cards[0].offsetWidth||Math.min(340,w*.76);
    // Leave six individually visible edges on wide screens; on narrow screens
    // keep the selected card readable, with neighbours peeking in at the sides.
-   step=count===2?Math.min(cardWidth*1.02,Math.max(72,(w-cardWidth)*.83)):w<600?Math.max(67,w*.23):Math.min(205,Math.max(85,(w-cardWidth*.70)/5.8));
+   step=count===2?Math.max(cardWidth+28,(w+cardWidth)/2+12):w<600?Math.max(67,w*.23):Math.min(205,Math.max(85,(w-cardWidth*.70)/5.8));
    paint();
  }
  function paint(){
    if(count===2){
-     // A continuous two-card orbit: foreground card to the left of centre,
-     // its companion to the right. Both swap along opposite curved paths.
+     // A flat, centred two-panel slider. No depth, yaw or circular seam.
      cards.forEach((card,i)=>{
-       const phase=Math.PI*(i-position),front=(1+Math.cos(phase))/2,turn=Math.sin(phase);
-       const x=step*(-.5*Math.cos(phase)+.78*turn),y=-18*(1-front),z=-95*(1-front);
-       const scale=.87+.13*front,yaw=-16*(1-front)+11*turn;
-       card.style.transform='translate3d(calc(-50% + '+x.toFixed(2)+'px),calc(-50% + '+y.toFixed(2)+'px),'+z.toFixed(2)+'px) rotateY('+yaw.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
-       card.style.zIndex=String(Math.round(60+40*front+turn*.2));
-       card.style.opacity=String((.76+.24*front).toFixed(3));
+       const distance=i-position;
+       const x=distance*step;
+       card.style.transform='translate3d(calc(-50% + '+x.toFixed(2)+'px),-50%,0)';
+       card.style.zIndex='1';
+       card.style.opacity='1';
      });
      return;
    }
@@ -262,6 +260,7 @@
    },dwell);
  }
  function go(target){
+   if(count===2)target=mod(target,count);
    clearAutoplay();
    if(frame!==null)cancelAnimationFrame(frame);
    const from=position,delta=target-from;
@@ -277,6 +276,7 @@
    frame=requestAnimationFrame(tick);
  }
  function select(i){
+   if(count===2){go(i);return;}
    let delta=mod(i-position+count/2,count)-count/2;
    go(position+delta);
  }
@@ -307,7 +307,9 @@
      gesture.dragged=true;root.dataset.dragging='true';
      stage.setPointerCapture(event.pointerId);
    }
-   position=gesture.from-dx/step;paint();
+   position=gesture.from-dx/step;
+   if(count===2)position=Math.max(0,Math.min(1,position));
+   paint();
  });
  function release(event){
    if(!gesture||event.pointerId!==gesture.id)return;
@@ -317,6 +319,7 @@
      const dx=event.clientX-g.x;
      let target=Math.round(position);
      if(Math.abs(dx)>25&&target===Math.round(g.from))target+=dx<0?1:-1;
+     if(count===2)target=Math.max(0,Math.min(1,target));
      go(target);
    }else if(Math.abs(position-Math.round(position))>.01)go(Math.round(position));
    else scheduleAutoplay();
